@@ -1,0 +1,77 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docsit-ingress
+  labels:
+    app: docsit
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: docsit.local
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: docsit-service
+            port:
+              number: 80
+  - host: docsit-api.local
+    http:
+      paths:
+      - path: /api
+        pathType: Prefix
+        backend:
+          service:
+            name: docsit-service
+            port:
+              number: 80
+      - path: /mcp
+        pathType: Prefix
+        backend:
+          service:
+            name: docsit-service
+            port:
+              number: 8400
+      - path: /tool
+        pathType: Prefix
+        backend:
+          service:
+            name: docsit-service
+            port:
+              number: 8400
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docsit-tls-ingress
+  labels:
+    app: docsit
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+  - hosts:
+    - docsit.example.com
+    secretName: docsit-tls
+  rules:
+  - host: docsit.example.com
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: docsit-service
+            port:
+              number: 80

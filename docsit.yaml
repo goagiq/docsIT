@@ -1,0 +1,666 @@
+# docsIT Configuration File
+# Configuration for documentation generation and MCP server
+
+# Project Information
+project:
+  name: "docsIT"
+  version: "0.1.0"
+  description: "Python documentation generation tool with MCP server capabilities"
+  author: "docsIT Team"
+  email: "team@docsit.dev"
+
+# Documentation Settings
+documentation:
+  # Output formats: markdown, html, pdf
+  output_formats: ["markdown", "html"]
+  
+  # Default template to use
+  default_template: "detailed"
+  
+  # Available templates
+  templates:
+    - name: "detailed"
+      description: "Comprehensive documentation with all details"
+      path: "templates/detailed"
+    - name: "minimal"
+      description: "Minimal documentation with essential information"
+      path: "templates/minimal"
+    - name: "api"
+      description: "API-focused documentation"
+      path: "templates/api"
+  
+  # Output directory
+  output_dir: "docs"
+  
+  # Include/exclude patterns for files
+  include_patterns:
+    - "**/*.py"
+    - "**/*.pyi"
+  
+  exclude_patterns:
+    - "**/__pycache__/**"
+    - "**/*.pyc"
+    - "**/.venv/**"
+    - "**/tests/**"
+    - "**/test_*.py"
+    - "**/*_test.py"
+    - "**/.git/**"
+    - "**/node_modules/**"
+    - "**/build/**"
+    - "**/dist/**"
+
+# Code Analysis Settings
+analysis:
+  # Python version to target
+  python_version: "3.12"
+  
+  # Analysis depth: basic, standard, comprehensive
+  depth: "comprehensive"
+  
+  # Include private methods/functions
+  include_private: false
+  
+  # Include inherited methods
+  include_inherited: true
+  
+  # Maximum recursion depth for imports
+  max_import_depth: 5
+  
+  # Parse docstrings
+  parse_docstrings: true
+  
+  # Parse type hints
+  parse_type_hints: true
+  
+  # Parse comments
+  parse_comments: true
+
+# MCP Server Settings
+mcp_server:
+  # Server host and port
+  host: "127.0.0.1"
+  port: 8400
+  
+  # MCP endpoint path
+  mcp_path: "/mcp"
+  
+  # Enable HTTP transport (recommended)
+  http_transport: true
+  
+  # Enable SSE transport (backwards compatibility)
+  sse_transport: false
+  
+  # Authentication (optional)
+  authentication:
+    enabled: false
+    method: "bearer"  # bearer, basic, none
+  
+  # CORS settings
+  cors:
+    enabled: true
+    origins: ["*"]
+    methods: ["GET", "POST", "PUT", "DELETE"]
+    headers: ["*"]
+
+# Toolcard Generation
+toolcard:
+  # Default toolcard template
+  default_template: "templates/toolcard/default.md"
+  
+  # Output directory for toolcards
+  output_dir: "docs/toolcards"
+  
+  # Include function signatures
+  include_signatures: true
+  
+  # Include docstrings
+  include_docstrings: true
+  
+  # Include type hints
+  include_type_hints: true
+  
+  # Include examples
+  include_examples: true
+  
+  # Include limitations/out-of-scope
+  include_limitations: true
+
+# Git Integration
+git:
+  # Enable git integration
+  enabled: true
+  
+  # Track documentation changes
+  track_changes: true
+  
+  # Auto-commit documentation updates
+  auto_commit: false
+  
+  # Branch-aware documentation
+  branch_aware: true
+  
+  # Include commit history in documentation
+  include_history: false
+
+# GitLab Integration
+gitlab:
+  # Enable GitLab integration
+  enabled: false
+  
+  # GitLab instance URL (for self-hosted GitLab)
+  url: "https://gitlab.com"
+  
+  # Authentication method: token, oauth, none
+  auth_method: "token"
+  
+  # Personal Access Token (for private repos)
+  access_token: ""
+  
+  # OAuth settings
+  oauth:
+    client_id: ""
+    client_secret: ""
+    redirect_uri: ""
+  
+  # Project settings
+  project:
+    # GitLab project ID or path
+    id: ""
+    # Project namespace/group
+    namespace: ""
+    # Project name
+    name: ""
+  
+  # CI/CD integration
+  ci_cd:
+    # Enable GitLab CI/CD integration
+    enabled: false
+    # Pipeline configuration file
+    config_file: ".gitlab-ci.yml"
+    # Auto-deploy documentation to GitLab Pages
+    auto_deploy: false
+    # GitLab Pages settings
+    pages:
+      enabled: false
+      path: "public"
+      domain: ""
+  
+  # Merge request integration
+  merge_requests:
+    # Enable MR documentation updates
+    enabled: false
+    # Auto-update documentation on MR merge
+    auto_update: false
+    # Include MR links in documentation
+    include_links: true
+  
+  # Issue integration
+  issues:
+    # Enable issue linking in documentation
+    enabled: false
+    # Include issue references in documentation
+    include_references: true
+  
+  # Webhook integration
+  webhooks:
+    # Enable webhook integration
+    enabled: false
+    # Webhook secret token
+    secret_token: ""
+    # Webhook events to listen for
+    events:
+      - "push"
+      - "merge_request"
+      - "tag_push"
+
+# Logging
+logging:
+  # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  level: "INFO"
+  
+  # Log file path
+  file: "logs/docsit.log"
+  
+  # Log format
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Max log file size (MB)
+  max_size: 10
+  
+  # Number of backup files
+  backup_count: 5
+
+# Performance
+performance:
+  # Maximum file size to process (MB)
+  max_file_size: 50
+  
+  # Process files in parallel
+  parallel_processing: true
+  
+  # Number of worker processes
+  max_workers: 4
+  
+  # Cache analysis results
+  enable_cache: true
+  
+  # Cache expiration time (hours)
+  cache_expiry: 24
+
+# Templates
+templates:
+  # Base template directory
+  base_dir: "templates"
+  
+  # Custom CSS file
+  custom_css: "templates/custom.css"
+  
+  # Custom JavaScript file
+  custom_js: "templates/custom.js"
+  
+  # Syntax highlighting theme
+  syntax_theme: "github-dark"
+
+# Ollama Integration
+ollama:
+  # Enable Ollama integration
+  enabled: false
+  
+  # Ollama server URL
+  base_url: "http://localhost:11434"
+  
+  # Default model to use
+  default_model: "llama3.2"
+  
+  # Available models configuration
+  models:
+    - name: "llama3.2"
+      description: "Meta's Llama 3.2 model"
+      context_length: 8192
+      temperature: 0.7
+    - name: "codellama"
+      description: "Code-focused Llama model"
+      context_length: 16384
+      temperature: 0.3
+    - name: "mistral"
+      description: "Mistral 7B model"
+      context_length: 8192
+      temperature: 0.7
+    - name: "phi3"
+      description: "Microsoft Phi-3 model"
+      context_length: 4096
+      temperature: 0.7
+  
+  # Request settings
+  timeout: 30
+  max_retries: 3
+  max_tokens: 2048
+  
+  # Caching settings
+  cache_enabled: true
+  cache_ttl: 3600  # 1 hour in seconds
+  
+  # Health check settings
+  health_check:
+    enabled: true
+    interval: 60  # seconds
+    timeout: 5
+  
+  # AI enhancement features
+  enhancement:
+    # Enhance docstrings with AI
+    enhance_docstrings: false
+    # Generate better function descriptions
+    enhance_descriptions: false
+    # Suggest improvements to code
+    suggest_improvements: false
+    # Generate examples for functions
+    generate_examples: false
+
+# Machine Learning Integration
+ml:
+  # Enable ML features
+  enabled: true
+  
+  # Default model type for pattern detection
+  default_model_type: "random_forest"
+  
+  # Model registry path
+  model_registry_path: "models"
+  
+  # Pattern detection threshold
+  pattern_detection_threshold: 0.3
+  
+  # Enable heuristic fallback
+  enable_heuristic_fallback: true
+  
+  # Auto-save trained models
+  auto_save_models: true
+  
+  # Enable model versioning
+  model_versioning: true
+  
+  # Supported programming languages
+  supported_languages:
+    - ".py"
+    - ".js"
+    - ".ts"
+    - ".java"
+    - ".cpp"
+    - ".c"
+    - ".cs"
+    - ".go"
+    - ".rs"
+    - ".php"
+  
+  # Data processing configuration
+  data_processing:
+    # Feature selection method: kbest, rfe, pca, none
+    feature_selection_method: "kbest"
+    # Number of features to select
+    n_features: 20
+    # Scaling method: standard, minmax, none
+    scaling_method: "standard"
+    # Missing value strategy: mean, median, most_frequent, constant
+    missing_value_strategy: "mean"
+    # Encoding method: label, onehot, none
+    encoding_method: "label"
+    # Test set size
+    test_size: 0.2
+    # Validation set size
+    validation_size: 0.1
+    # Random state for reproducibility
+    random_state: 42
+
+# Analytics and Reporting
+analytics:
+  # Enable analytics features
+  enabled: true
+  
+  # Database path for storing metrics
+  database_path: "analytics.db"
+  
+  # Default time periods for analysis
+  default_periods:
+    short_term: "7d"
+    medium_term: "30d"
+    long_term: "90d"
+    extended_term: "1y"
+  
+  # Metrics collection settings
+  metrics:
+    # Enable automatic metrics collection
+    auto_collect: true
+    
+    # Metrics retention period (days)
+    retention_days: 365
+    
+    # Enable metrics cleanup
+    auto_cleanup: true
+    
+    # Cleanup frequency (days)
+    cleanup_frequency: 30
+  
+  # Insights generation settings
+  insights:
+    # Enable insights generation
+    enabled: true
+    
+    # Minimum confidence threshold for insights
+    min_confidence: 0.6
+    
+    # Maximum insights per report
+    max_insights: 50
+    
+    # Enable actionable recommendations
+    generate_recommendations: true
+  
+  # Trend analysis settings
+  trends:
+    # Enable trend analysis
+    enabled: true
+    
+    # Minimum data points for trend analysis
+    min_data_points: 5
+    
+    # Enable seasonality detection
+    detect_seasonality: true
+    
+    # Enable anomaly detection
+    detect_anomalies: true
+    
+    # Anomaly detection threshold (standard deviations)
+    anomaly_threshold: 2.0
+  
+  # Forecasting settings
+  forecasting:
+    # Enable forecasting
+    enabled: true
+    
+    # Default forecast period (days)
+    default_forecast_days: 30
+    
+    # Maximum forecast period (days)
+    max_forecast_days: 90
+    
+    # Confidence level for forecasts
+    confidence_level: 0.95
+  
+  # Reporting settings
+  reports:
+    # Default output format
+    default_format: "html"
+    
+    # Enable multiple output formats
+    multi_format: true
+    
+    # Include charts in reports
+    include_charts: false
+    
+    # Enable report versioning
+    versioning: true
+    
+    # Report storage directory
+    storage_dir: "reports"
+
+# Export Settings
+export:
+  # Enable PDF export
+  pdf: false
+  
+  # Enable HTML export
+  html: true
+  
+  # Enable single-page HTML
+  single_page: false
+  
+  # Include search functionality
+  search: true
+  
+  # Include table of contents
+  toc: true
+  
+  # Include navigation
+  navigation: true
+
+# RMF Configuration
+rmf:
+  # Database Configuration
+  database:
+    type: "neo4j"
+    uri: "bolt://localhost:7687"
+    username: "neo4j"
+    password: ""
+    database: "docsit_rmf"
+    encrypted: true
+    connection_pool_size: 10
+    connection_timeout: 30
+    max_connection_lifetime: 3600
+    
+  # Security Controls
+  security_controls:
+    baseline: "nist_sp_800_53"
+    custom_controls: []
+    assessment_frequency: "90d"
+    auto_assessment: true
+    control_families:
+      - "Access Control (AC)"
+      - "Audit and Accountability (AU)"
+      - "Configuration Management (CM)"
+      - "Contingency Planning (CP)"
+      - "Identification and Authentication (IA)"
+      - "Incident Response (IR)"
+      - "Maintenance (MA)"
+      - "Media Protection (MP)"
+      - "Physical and Environmental Protection (PE)"
+      - "Planning (PL)"
+      - "Program Management (PM)"
+      - "Personnel Security (PS)"
+      - "Risk Assessment (RA)"
+      - "System and Communications Protection (SC)"
+      - "System and Information Integrity (SI)"
+      - "Supply Chain Risk Management (SR)"
+    
+  # Compliance Standards
+  compliance:
+    standards: ["dodaf", "naf", "rmf", "nist"]
+    reporting_frequency: "30d"
+    auto_assessment: true
+    compliance_thresholds:
+      pass: 80
+      partial: 60
+      fail: 0
+    standards_config:
+      dodaf:
+        enabled: true
+        version: "2.02"
+        frameworks: ["operational", "systems", "technical", "services"]
+      naf:
+        enabled: true
+        version: "4.0"
+        views: ["all", "acv", "ncv", "nsv", "niv", "nav", "nrv", "nsov"]
+      rmf:
+        enabled: true
+        version: "2.0"
+        steps: ["categorize", "select", "implement", "assess", "authorize", "monitor"]
+      nist:
+        enabled: true
+        version: "800-53"
+        revision: "Rev 5"
+    
+  # Risk Monitoring
+  risk_monitoring:
+    enabled: true
+    assessment_frequency: "7d"
+    alert_thresholds:
+      low_risk: 3.0
+      medium_risk: 5.0
+      high_risk: 7.0
+      critical_risk: 9.0
+    anomaly_detection: true
+    anomaly_threshold: 2.0
+    predictive_modeling: true
+    risk_trend_analysis: true
+    early_warning_system: true
+    alert_escalation: true
+    notification_channels:
+      - "console"
+      - "log"
+      - "email"
+      - "webhook"
+    
+  # Performance Settings
+  performance:
+    max_concurrent_operations: 10
+    cache_enabled: true
+    cache_ttl: 3600
+    batch_operations: true
+    batch_size: 100
+    timeout_settings:
+      short_operation: 30
+      medium_operation: 120
+      long_operation: 600
+    memory_limits:
+      max_memory_usage: "2GB"
+      memory_warning_threshold: "1.5GB"
+    
+  # Security Settings
+  security:
+    authentication_required: true
+    authorization_enabled: true
+    classification_levels:
+      - "unclassified"
+      - "secret"
+      - "top_secret"
+      - "sci"
+    access_control:
+      role_based: true
+      attribute_based: true
+      mandatory_access_control: false
+    audit_logging:
+      enabled: true
+      log_level: "INFO"
+      retention_days: 365
+      sensitive_operations: true
+    
+  # Integration Settings
+  integration:
+    docsit_core: true
+    mcp_server: true
+    web_interface: true
+    external_systems:
+      jira: false
+      azure_devops: false
+      gitlab: false
+      github: false
+    api_endpoints:
+      enabled: true
+      rate_limiting: true
+      max_requests_per_minute: 100
+      authentication_required: true
+    
+  # Monitoring and Alerting
+  monitoring:
+    health_checks:
+      enabled: true
+      interval: 60
+      timeout: 10
+    metrics_collection:
+      enabled: true
+      collection_interval: 300
+      retention_days: 90
+    alerting:
+      enabled: true
+      alert_channels:
+        - "console"
+        - "log"
+        - "email"
+        - "webhook"
+      alert_rules:
+        - name: "High Risk Alert"
+          condition: "risk_score > 7.0"
+          severity: "high"
+          action: "notify_stakeholders"
+        - name: "System Health Alert"
+          condition: "health_score < 0.8"
+          severity: "medium"
+          action: "log_warning"
+        - name: "Compliance Failure Alert"
+          condition: "compliance_score < 60"
+          severity: "high"
+          action: "notify_compliance_team"
+    
+  # Development and Testing
+  development:
+    debug_mode: false
+    test_mode: false
+    mock_data: false
+    development_features:
+      experimental_rmf_tools: false
+      advanced_analytics: false
+      custom_models: false
+    testing:
+      unit_tests: true
+      integration_tests: true
+      performance_tests: false
+      security_tests: true

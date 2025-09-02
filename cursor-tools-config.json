@@ -1,0 +1,94 @@
+{
+  "name": "docsIT Tools",
+  "description": "Documentation generation and code analysis tools",
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "generate_documentation",
+      "description": "Generate documentation for the entire program",
+      "endpoint": "http://127.0.0.1:8400/tool/generate_documentation",
+      "method": "POST",
+      "parameters": {
+        "path": "string (required) - Path to the codebase",
+        "output_format": "string (optional) - Output format (markdown or html), default: markdown",
+        "template": "string (optional) - Template to use, default: detailed",
+        "include_private": "boolean (optional) - Include private functions, default: false"
+      }
+    },
+    {
+      "name": "generate_module_docs",
+      "description": "Generate documentation for a specific module",
+      "endpoint": "http://127.0.0.1:8400/tool/generate_module_docs",
+      "method": "POST",
+      "parameters": {
+        "module_name": "string (required) - Name of the module"
+      }
+    },
+    {
+      "name": "generate_api_docs",
+      "description": "Generate documentation for API endpoints",
+      "endpoint": "http://127.0.0.1:8400/tool/generate_api_docs",
+      "method": "POST",
+      "parameters": {
+        "endpoint": "string (required) - API endpoint path"
+      }
+    },
+    {
+      "name": "generate_toolcard",
+      "description": "Generate a toolcard from code",
+      "endpoint": "http://127.0.0.1:8400/tool/generate_toolcard",
+      "method": "POST",
+      "parameters": {
+        "function_path": "string (required) - Path to the function",
+        "include_examples": "boolean (optional) - Include examples, default: true",
+        "include_limitations": "boolean (optional) - Include limitations, default: true"
+      }
+    },
+    {
+      "name": "analyze_codebase",
+      "description": "Analyze the structure of a codebase",
+      "endpoint": "http://127.0.0.1:8400/tool/analyze_codebase",
+      "method": "POST",
+      "parameters": {
+        "path": "string (required) - Path to analyze",
+        "include_private": "boolean (optional) - Include private functions, default: false",
+        "parse_docstrings": "boolean (optional) - Parse docstrings, default: true",
+        "parse_type_hints": "boolean (optional) - Parse type hints, default: true"
+      }
+    },
+    {
+      "name": "get_analysis_overview",
+      "description": "Get an overview of codebase analysis",
+      "endpoint": "http://127.0.0.1:8400/tool/get_analysis_overview",
+      "method": "POST",
+      "parameters": {
+        "path": "string (required) - Path to analyze",
+        "include_private": "boolean (optional) - Include private functions, default: false"
+      }
+    },
+    {
+      "name": "strands_agent_analyze_codebase",
+      "description": "Analyze codebase using Strands Agent for intelligent code understanding",
+      "endpoint": "http://127.0.0.1:8400/tool/strands_agent_analyze_codebase",
+      "method": "POST",
+      "parameters": {
+        "path": "string (required) - Path to analyze",
+        "query": "string (optional) - Query for analysis, default: empty",
+        "include_private": "boolean (optional) - Include private functions, default: false"
+      }
+    },
+    {
+      "name": "strands_agent_generate_documentation",
+      "description": "Generate documentation using Strands Agent for intelligent content generation",
+      "endpoint": "http://127.0.0.1:8400/tool/strands_agent_generate_documentation",
+      "method": "POST",
+      "parameters": {
+        "path": "string (required) - Path to analyze",
+        "query": "string (optional) - Query for documentation, default: empty",
+        "output_format": "string (optional) - Output format, default: markdown",
+        "template": "string (optional) - Template to use, default: detailed"
+      }
+    }
+  ],
+  "usage": "Use these tools by making POST requests to the endpoints with the required parameters as query parameters. For example: POST /tool/generate_documentation?path=.&output_format=html&template=detailed"
+}

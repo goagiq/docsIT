@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ system_name }} - RMF Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header .subtitle {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .nav-tabs {
+            background: white;
+            border-bottom: 1px solid #e1e5e9;
+            padding: 0 2rem;
+        }
+
+        .nav-tabs ul {
+            list-style: none;
+            display: flex;
+            gap: 0;
+        }
+
+        .nav-tabs li {
+            border-bottom: 3px solid transparent;
+        }
+
+        .nav-tabs a {
+            display: block;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-tabs a:hover,
+        .nav-tabs a.active {
+            color: #1e3c72;
+            border-bottom-color: #1e3c72;
+        }
+
+        .main-content {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border: 1px solid #e1e5e9;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e1e5e9;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #1e3c72;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .status-good { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-danger { background: #dc3545; }
+        .status-info { background: #17a2b8; }
+
+        .metric {
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 0.5rem;
+        }
+
+        .metric-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e1e5e9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+
+        .progress-fill.warning { background: linear-gradient(90deg, #ffc107, #fd7e14); }
+        .progress-fill.danger { background: linear-gradient(90deg, #dc3545, #e83e8c); }
+
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-item .label {
+            font-weight: 500;
+        }
+
+        .list-item .value {
+            color: #666;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+
+        .chart-container {
+            height: 200px;
+            margin: 1rem 0;
+            background: #f8f9fa;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+
+        .alert-info { background: #d1ecf1; border-color: #17a2b8; color: #0c5460; }
+        .alert-warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .alert-danger { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+        .btn {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: #1e3c72;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #2a5298;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+            border-top: 1px solid #e1e5e9;
+            margin-top: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs ul {
+                flex-direction: column;
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>{{ system_name }} - Risk Management Framework Dashboard</h1>
+        <div class="subtitle">
+            Last Updated: {{ last_updated.strftime('%Y-%m-%d %H:%M') if last_updated else 'Never' }}
+        </div>
+    </header>
+
+    <nav class="nav-tabs">
+        <ul>
+            <li><a href="#overview" class="active">Overview</a></li>
+            <li><a href="#compliance">Compliance</a></li>
+            <li><a href="#risk">Risk Assessment</a></li>
+            <li><a href="#monitoring">Monitoring</a></li>
+            <li><a href="#reports">Reports</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <!-- Overview Section -->
+        <section id="overview">
+            <h2>System Overview</h2>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Overall Compliance</div>
+                        <div class="card-icon status-{{ 'good' if overall_compliance_score >= 80 else 'warning' if overall_compliance_score >= 60 else 'danger' }}">
+                            {{ "✓" if overall_compliance_score >= 80 else "⚠" if overall_compliance_score >= 60 else "✗" }}
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">{{ "%.1f"|format(overall_compliance_score) }}%</div>
+                        <div class="metric-label">Compliance Score</div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill {{ 'warning' if overall_compliance_score < 80 else 'danger' if overall_compliance_score < 60 else '' }}" 
+                             style="width: {{ overall_compliance_score }}%"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Risk Level</div>
+                        <div class="card-icon status-{{ 'good' if overall_risk_level == 'low' else 'warning' if overall_risk_level == 'medium' else 'danger' }}">
+                            {{ "✓" if overall_risk_level == 'low' else "⚠" if overall_risk_level == 'medium' else "✗" }}
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">{{ overall_risk_level | title }}</div>
+                        <div class="metric-label">Current Risk Level</div>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Risk Score:</span>
+                        <span class="value">{{ overall_risk_score }}/10</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Trend:</span>
+                        <span class="value">{{ risk_trend | title }}</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Security Controls</div>
+                        <div class="card-icon status-info">🔒</div>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Total Controls:</span>
+                        <span class="value">{{ total_controls }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Implemented:</span>
+                        <span class="value">{{ implemented_controls }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Effective:</span>
+                        <span class="value">{{ effective_controls }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Coverage:</span>
+                        <span class="value">{{ "%.1f"|format(control_coverage) }}%</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Authorization Status</div>
+                        <div class="card-icon status-{{ 'good' if authorization_status == 'authorized' else 'warning' if authorization_status == 'pending' else 'danger' }}">
+                            {{ "✓" if authorization_status == 'authorized' else "⏳" if authorization_status == 'pending' else "✗" }}
+                        </div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">{{ authorization_status | title }}</div>
+                        <div class="metric-label">System Status</div>
+                    </div>
+                    {% if authorization_expiry %}
+                    <div class="list-item">
+                        <span class="label">Expires:</span>
+                        <span class="value">{{ authorization_expiry.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Alerts Section -->
+            {% if alerts %}
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Active Alerts</div>
+                </div>
+                {% for alert in alerts %}
+                <div class="alert alert-{{ alert.severity }}">
+                    <strong>{{ alert.severity | title }}:</strong> {{ alert.message }}
+                    {% if alert.requirement_id %}
+                    <br><small>Requirement: {{ alert.requirement_id }}</small>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- Compliance Section -->
+        <section id="compliance" style="display: none;">
+            <h2>Compliance Status</h2>
+            
+            <div class="dashboard-grid">
+                {% for standard in compliance_by_standard %}
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">{{ standard.name | title }}</div>
+                        <span class="badge badge-{{ 'success' if standard.compliance_score >= 80 else 'warning' if standard.compliance_score >= 60 else 'danger' }}">
+                            {{ "%.1f"|format(standard.compliance_score) }}%
+                        </span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill {{ 'warning' if standard.compliance_score < 80 else 'danger' if standard.compliance_score < 60 else '' }}" 
+                             style="width: {{ standard.compliance_score }}%"></div>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Status:</span>
+                        <span class="value">{{ standard.status | title }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Controls:</span>
+                        <span class="value">{{ standard.implemented_count }}/{{ standard.total_count }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Control Family Breakdown -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Control Family Breakdown</div>
+                </div>
+                {% for family in control_family_breakdown %}
+                <div class="list-item">
+                    <span class="label">{{ family.name }}</span>
+                    <span class="value">{{ "%.1f"|format(family.compliance_rate) }}% ({{ family.implemented_controls }}/{{ family.total_controls }})</span>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- Risk Assessment Section -->
+        <section id="risk" style="display: none;">
+            <h2>Risk Assessment</h2>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Risk Distribution</div>
+                    </div>
+                    <div class="chart-container">
+                        Risk Distribution Chart (Placeholder)
+                    </div>
+                    {% for category in risk_distribution %}
+                    <div class="list-item">
+                        <span class="label">{{ category.name }}</span>
+                        <span class="value">{{ category.count }} ({{ "%.1f"|format(category.percentage) }}%)</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">High-Risk Requirements</div>
+                    </div>
+                    {% for req in high_risk_requirements[:5] %}
+                    <div class="list-item">
+                        <span class="label">{{ req.title }}</span>
+                        <span class="badge badge-danger">{{ req.risk_score }}/10</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Monitoring Section -->
+        <section id="monitoring" style="display: none;">
+            <h2>Continuous Monitoring</h2>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Monitoring Status</div>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Coverage:</span>
+                        <span class="value">{{ monitoring_status.monitored_count }}/{{ monitoring_status.total_count }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Active Alerts:</span>
+                        <span class="value">{{ monitoring_status.active_alerts }}</span>
+                    </div>
+                    <div class="list-item">
+                        <span class="label">Last Check:</span>
+                        <span class="value">{{ monitoring_status.last_check.strftime('%Y-%m-%d %H:%M') if monitoring_status.last_check else 'Never' }}</span>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Performance Metrics</div>
+                    </div>
+                    {% for metric in monitoring_status.performance_metrics %}
+                    <div class="list-item">
+                        <span class="label">{{ metric.name }}:</span>
+                        <span class="value">{{ metric.value }} {{ metric.unit }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" style="display: none;">
+            <h2>Reports & Actions</h2>
+            
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Critical Actions</div>
+                    </div>
+                    {% for action in critical_actions[:5] %}
+                    <div class="list-item">
+                        <span class="label">{{ action.requirement_title }}</span>
+                        <span class="badge badge-{{ 'danger' if action.priority == 'critical' else 'warning' if action.priority == 'high' else 'info' }}">
+                            {{ action.priority | title }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                    <div style="margin-top: 1rem;">
+                        <a href="#" class="btn">View All Actions</a>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Upcoming Assessments</div>
+                    </div>
+                    {% for assessment in upcoming_assessments[:5] %}
+                    <div class="list-item">
+                        <span class="label">{{ assessment.requirement_title }}</span>
+                        <span class="value">{{ assessment.date.strftime('%Y-%m-%d') }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Quick Actions</div>
+                </div>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="#" class="btn">Generate Compliance Report</a>
+                    <a href="#" class="btn btn-secondary">Export Risk Assessment</a>
+                    <a href="#" class="btn btn-secondary">Schedule Assessment</a>
+                    <a href="#" class="btn btn-secondary">Update Controls</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>Generated by docsIT RMF Integration | Dashboard ID: {{ dashboard_id }}</p>
+    </footer>
+
+    <script>
+        // Simple tab navigation
+        document.querySelectorAll('.nav-tabs a').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                e.preventDefault();
+                
+                // Remove active class from all tabs
+                document.querySelectorAll('.nav-tabs a').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('section').forEach(s => s.style.display = 'none');
+                
+                // Add active class to clicked tab
+                tab.classList.add('active');
+                
+                // Show corresponding section
+                const targetId = tab.getAttribute('href').substring(1);
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+
+        // Auto-refresh every 5 minutes
+        setInterval(() => {
+            location.reload();
+        }, 5 * 60 * 1000);
+    </script>
+</body>
+</html>

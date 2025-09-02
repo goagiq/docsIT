@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  docsit:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: docsit
+    ports:
+      - "8400:8400"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=8400
+      - LOG_LEVEL=INFO
+      - PYTHONPATH=/app/src
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+      - ./src:/app/src:ro
+      - ./main.py:/app/main.py:ro
+      - ./docsit.yaml:/app/docsit.yaml:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8400/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  data:
+    driver: local
+  logs:
+    driver: local
+  config:
+    driver: local

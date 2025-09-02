@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - docsIT</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">docsIT</a>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search documentation...">
+            </div>
+            <nav class="header-nav">
+                <a href="/" class="nav-link">Home</a>
+                <a href="/docs" class="nav-link">Browse</a>
+                <a href="/api/docs" class="nav-link">API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <h3>Navigation</h3>
+                <ul class="nav-tree">
+                    {% for item in navigation.children %}
+                        {% include 'nav-item.html' %}
+                    {% endfor %}
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="content">
+            <nav class="breadcrumbs">
+                {% for breadcrumb in breadcrumbs %}
+                    <a href="{{ breadcrumb.path }}" class="breadcrumb-item">{{ breadcrumb.title }}</a>
+                    {% if not loop.last %}
+                        <span class="breadcrumb-separator">›</span>
+                    {% endif %}
+                {% endfor %}
+            </nav>
+
+            <article class="documentation-content">
+                <header class="doc-header">
+                    <h1>{{ content.title }}</h1>
+                    {% if content.description %}
+                        <p class="doc-description">{{ content.description }}</p>
+                    {% endif %}
+                </header>
+
+                <div class="doc-body">
+                    {{ content.content | safe }}
+                </div>
+            </article>
+
+            {% if content.headings %}
+                <aside class="doc-sidebar">
+                    <div class="toc">
+                        <h3>Table of Contents</h3>
+                        <ul>
+                            {% for heading in content.headings %}
+                                <li style="margin-left: {{ (heading.level - 1) * 1 }}rem;">
+                                    <a href="#heading-{{ loop.index0 }}">{{ heading.title }}</a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </aside>
+            {% endif %}
+
+            {% if content.links %}
+                <section class="related-links">
+                    <h3>Related Links</h3>
+                    <ul>
+                        {% for link in content.links %}
+                            <li>
+                                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">
+                                    {{ link.text }}
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endif %}
+
+            <footer class="doc-footer">
+                <div class="doc-meta">
+                    <span class="last-modified">
+                        Last modified: {{ content.last_modified | datetime }}
+                    </span>
+                    <span class="doc-path">
+                        Path: {{ content.file_path }}
+                    </span>
+                </div>
+            </footer>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 docsIT - Documentation Generation Tool</p>
+            <p>Powered by FastAPI, MCP, and Python</p>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

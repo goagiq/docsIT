@@ -1,0 +1,158 @@
+# GitLab CI/CD Pipeline for docsIT Documentation Generation
+# This template provides automated documentation generation and deployment
+
+stages:
+  - install
+  - analyze
+  - generate
+  - deploy
+
+variables:
+  # Python version
+  PYTHON_VERSION: "3.12"
+  # Documentation output directory
+  DOCS_OUTPUT_DIR: "public"
+  # GitLab Pages domain (optional)
+  # GITLAB_PAGES_DOMAIN: "your-project.gitlab.io"
+
+# Install dependencies
+install_deps:
+  stage: install
+  image: python:${PYTHON_VERSION}-slim
+  before_script:
+    - pip install --upgrade pip
+    - pip install uv
+  script:
+    - uv sync
+    - uv sync --extra dev
+  artifacts:
+    paths:
+      - .venv/
+    expire_in: 1 hour
+  cache:
+    paths:
+      - .venv/
+    key: ${CI_COMMIT_REF_SLUG}-deps
+
+# Analyze codebase
+analyze_code:
+  stage: analyze
+  image: python:${PYTHON_VERSION}-slim
+  dependencies:
+    - install_deps
+  before_script:
+    - source .venv/bin/activate
+  script:
+    - docsit analyze src/
+    - docsit analyze tests/
+  artifacts:
+    reports:
+      junit: analysis-results.xml
+    paths:
+      - analysis-results.xml
+    expire_in: 1 week
+
+# Generate documentation
+generate_docs:
+  stage: generate
+  image: python:${PYTHON_VERSION}-slim
+  dependencies:
+    - install_deps
+  before_script:
+    - source .venv/bin/activate
+  script:
+    # Generate documentation for the entire project
+    - docsit generate src/ --output ${DOCS_OUTPUT_DIR} --format html --template detailed
+    # Generate toolcards for key functions
+    - docsit toolcard src/docsit/mcp/server.MCPServer --output ${DOCS_OUTPUT_DIR}/toolcards
+    - docsit toolcard src/docsit/cli/main.cli --output ${DOCS_OUTPUT_DIR}/toolcards
+    # Create index page
+    - echo "# docsIT Documentation" > ${DOCS_OUTPUT_DIR}/index.md
+    - echo "Generated documentation for the docsIT project." >> ${DOCS_OUTPUT_DIR}/index.md
+    - echo "## Available Documentation" >> ${DOCS_OUTPUT_DIR}/index.md
+    - echo "- [API Documentation](api/)" >> ${DOCS_OUTPUT_DIR}/index.md
+    - echo "- [Toolcards](toolcards/)" >> ${DOCS_OUTPUT_DIR}/index.md
+  artifacts:
+    paths:
+      - ${DOCS_OUTPUT_DIR}/
+    expire_in: 1 week
+  only:
+    - main
+    - develop
+    - merge_requests
+
+# Deploy to GitLab Pages
+deploy_pages:
+  stage: deploy
+  image: alpine:latest
+  dependencies:
+    - generate_docs
+  before_script:
+    - apk add --no-cache rsync
+  script:
+    # Convert markdown to HTML if needed
+    - mkdir -p public_html
+    - cp -r ${DOCS_OUTPUT_DIR}/* public_html/
+    # Add GitLab Pages specific files
+    - echo "Documentation generated on $(date)" > public_html/build-info.txt
+    - echo "Commit: ${CI_COMMIT_SHA}" >> public_html/build-info.txt
+    - echo "Branch: ${CI_COMMIT_REF_NAME}" >> public_html/build-info.txt
+  artifacts:
+    paths:
+      - public_html/
+    expire_in: 1 week
+  only:
+    - main
+    - develop
+
+# Security scan (optional)
+security_scan:
+  stage: analyze
+  image: python:${PYTHON_VERSION}-slim
+  dependencies:
+    - install_deps
+  before_script:
+    - source .venv/bin/activate
+  script:
+    - pip install bandit safety
+    - bandit -r src/ -f json -o bandit-report.json || true
+    - safety check --json --output safety-report.json || true
+  artifacts:
+    reports:
+      sast: bandit-report.json
+    paths:
+      - bandit-report.json
+      - safety-report.json
+    expire_in: 1 week
+  allow_failure: true
+
+# Test documentation generation (for MRs)
+test_docs_generation:
+  stage: generate
+  image: python:${PYTHON_VERSION}-slim
+  dependencies:
+    - install_deps
+  before_script:
+    - source .venv/bin/activate
+  script:
+    # Test documentation generation without full deployment
+    - docsit generate src/ --output test-docs --format markdown --template minimal
+    - docsit toolcard src/docsit/__init__ --output test-docs/toolcards
+    # Validate generated documentation
+    - test -d test-docs
+    - test -f test-docs/index.md
+  artifacts:
+    paths:
+      - test-docs/
+    expire_in: 1 day
+  only:
+    - merge_requests
+
+# Cleanup job
+cleanup:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - echo "Cleaning up temporary files..."
+  when: always
+  dependencies: []

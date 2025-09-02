@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>docsIT Unified Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+        }
+        
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .card-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .rmf-icon { background: linear-gradient(135deg, #ff6b6b, #ee5a24); }
+        .intelligence-icon { background: linear-gradient(135deg, #4ecdc4, #44a08d); }
+        .analytics-icon { background: linear-gradient(135deg, #45b7d1, #96c93d); }
+        .docs-icon { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .git-icon { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .mcp-icon { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .metric-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #007bff;
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-healthy { background: #28a745; }
+        .status-warning { background: #ffc107; }
+        .status-critical { background: #dc3545; }
+        .status-unknown { background: #6c757d; }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+        
+        .recommendations {
+            margin-top: 20px;
+        }
+        
+        .recommendation-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #007bff;
+        }
+        
+        .recommendation-priority {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .priority-critical { background: #dc3545; color: white; }
+        .priority-high { background: #fd7e14; color: white; }
+        .priority-medium { background: #ffc107; color: #212529; }
+        .priority-low { background: #28a745; color: white; }
+        
+        .recommendation-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .recommendation-description {
+            color: #666;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .recommendation-action {
+            color: #007bff;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .chart-container {
+            height: 200px;
+            margin: 20px 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-style: italic;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: white;
+            opacity: 0.8;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .metric-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 docsIT Unified Dashboard</h1>
+            <p>Comprehensive system overview with RMF integration, intelligence, analytics, and documentation</p>
+        </div>
+        
+        <div class="dashboard-grid">
+            <!-- RMF Security & Compliance Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon rmf-icon">🔒</div>
+                    <div class="card-title">RMF Security & Compliance</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ rmf_metrics.rmf_score | default(0) | round(2) }}</div>
+                        <div class="metric-label">RMF Score</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ rmf_metrics.rmf_grade | default('F') }}</div>
+                        <div class="metric-label">Grade</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ rmf_metrics.security_posture.implementation_rate | default(0) | round(1) }}%</div>
+                        <div class="metric-label">Security Controls</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ rmf_metrics.compliance_status.overall_compliance | default(0) | round(1) }}%</div>
+                        <div class="metric-label">Compliance</div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ (rmf_metrics.rmf_score | default(0)) * 100 }}%"></div>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <strong>Risk Level:</strong> 
+                    <span class="status-indicator status-{{ rmf_metrics.risk_assessment.status | default('unknown') }}"></span>
+                    {{ rmf_metrics.risk_assessment.risk_level | default('Unknown') | title }}
+                </div>
+                
+                {% if rmf_metrics.recommendations %}
+                <div class="recommendations">
+                    <h4>Priority Recommendations:</h4>
+                    {% for rec in rmf_metrics.recommendations[:3] %}
+                    <div class="recommendation-item">
+                        <span class="recommendation-priority priority-{{ rec.priority | default('low') }}">
+                            {{ rec.priority | default('low') | title }}
+                        </span>
+                        <div class="recommendation-title">{{ rec.title }}</div>
+                        <div class="recommendation-description">{{ rec.description }}</div>
+                        <div class="recommendation-action">{{ rec.action }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Intelligence System Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon intelligence-icon">🧠</div>
+                    <div class="card-title">Intelligence System</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ intelligence.overall_score | default(0) | round(2) }}</div>
+                        <div class="metric-label">Overall Score</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ intelligence.overall_grade | default('F') }}</div>
+                        <div class="metric-label">Grade</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ intelligence.project_health.health_score | default(0) | round(1) }}%</div>
+                        <div class="metric-label">Project Health</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ intelligence.code_quality.overall_score | default(0) | round(1) }}%</div>
+                        <div class="metric-label">Code Quality</div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ (intelligence.overall_score | default(0)) * 100 }}%"></div>
+                </div>
+                
+                {% if intelligence.priority_recommendations %}
+                <div class="recommendations">
+                    <h4>Top Recommendations:</h4>
+                    {% for rec in intelligence.priority_recommendations[:3] %}
+                    <div class="recommendation-item">
+                        <div class="recommendation-title">{{ rec }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Analytics & Trends Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon analytics-icon">📊</div>
+                    <div class="card-title">Analytics & Trends</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ analytics.total_metrics | default(0) }}</div>
+                        <div class="metric-label">Total Metrics</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ analytics.trend_period | default('N/A') }}</div>
+                        <div class="metric-label">Trend Period</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ analytics.rmf_score_trend | default('stable') | title }}</div>
+                        <div class="metric-label">RMF Trend</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ analytics.security_trend | default('stable') | title }}</div>
+                        <div class="metric-label">Security Trend</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    📈 Trend analysis and historical data visualization
+                </div>
+                
+                {% if analytics.insights %}
+                <div class="recommendations">
+                    <h4>Key Insights:</h4>
+                    {% for insight in analytics.insights[:3] %}
+                    <div class="recommendation-item">
+                        <div class="recommendation-description">{{ insight }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Documentation Status Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon docs-icon">📚</div>
+                    <div class="card-title">Documentation Status</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ documentation.overall_coverage | default(0) | round(1) }}%</div>
+                        <div class="metric-label">Coverage</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ documentation.total_modules | default(0) }}</div>
+                        <div class="metric-label">Modules</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ documentation.total_functions | default(0) }}</div>
+                        <div class="metric-label">Functions</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ documentation.total_classes | default(0) }}</div>
+                        <div class="metric-label">Classes</div>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: {{ documentation.overall_coverage | default(0) }}%"></div>
+                </div>
+                
+                {% if documentation.recommendations %}
+                <div class="recommendations">
+                    <h4>Documentation Gaps:</h4>
+                    {% for rec in documentation.recommendations[:3] %}
+                    <div class="recommendation-item">
+                        <div class="recommendation-title">{{ rec }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            
+            <!-- Git Integration Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon git-icon">🔗</div>
+                    <div class="card-title">Git Integration</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ git.total_commits | default(0) }}</div>
+                        <div class="metric-label">Total Commits</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ git.current_branch | default('main') }}</div>
+                        <div class="metric-label">Current Branch</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ git.ahead_count | default(0) }}</div>
+                        <div class="metric-label">Ahead</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ git.behind_count | default(0) }}</div>
+                        <div class="metric-label">Behind</div>
+                    </div>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <strong>Repository Status:</strong> 
+                    <span class="status-indicator status-{{ git.status | default('unknown') }}"></span>
+                    {{ git.status | default('Unknown') | title }}
+                </div>
+            </div>
+            
+            <!-- MCP Server Status Card -->
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <div class="card-icon mcp-icon">🔌</div>
+                    <div class="card-title">MCP Server Status</div>
+                </div>
+                
+                <div class="metric-grid">
+                    <div class="metric-item">
+                        <div class="metric-value">{{ mcp.total_tools | default(0) }}</div>
+                        <div class="metric-label">Available Tools</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ mcp.active_connections | default(0) }}</div>
+                        <div class="metric-label">Active Connections</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ mcp.uptime | default('N/A') }}</div>
+                        <div class="metric-label">Uptime</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-value">{{ mcp.response_time | default(0) }}ms</div>
+                        <div class="metric-label">Avg Response</div>
+                    </div>
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <strong>Server Status:</strong> 
+                    <span class="status-indicator status-{{ mcp.status | default('unknown') }}"></span>
+                    {{ mcp.status | default('Unknown') | title }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Generated on {{ generated_at | default('Unknown') }} | docsIT v{{ version | default('1.0.0') }}</p>
+        </div>
+    </div>
+    
+    <script>
+        // Add interactive features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animate progress bars
+            const progressBars = document.querySelectorAll('.progress-fill');
+            progressBars.forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0%';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 500);
+            });
+            
+            // Add click handlers for recommendations
+            const recommendationItems = document.querySelectorAll('.recommendation-item');
+            recommendationItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1)';
+                    }, 200);
+                });
+            });
+            
+            // Auto-refresh dashboard every 5 minutes
+            setInterval(() => {
+                location.reload();
+            }, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>
+

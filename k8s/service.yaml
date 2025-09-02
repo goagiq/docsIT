@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: docsit-service
+  labels:
+    app: docsit
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8400
+    protocol: TCP
+    name: http
+  - port: 8400
+    targetPort: 8400
+    protocol: TCP
+    name: mcp
+  selector:
+    app: docsit
+  sessionAffinity: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: docsit-nodeport
+  labels:
+    app: docsit
+spec:
+  type: NodePort
+  ports:
+  - port: 8400
+    targetPort: 8400
+    nodePort: 30840
+    protocol: TCP
+    name: http
+  selector:
+    app: docsit

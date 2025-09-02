@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - docsIT</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/x-icon" href="/static/favicon.ico">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/" class="logo">docsIT</a>
+            <div class="search-box">
+                <input type="text" class="search-input" placeholder="Search documentation...">
+            </div>
+            <nav class="header-nav">
+                <a href="/docs" class="nav-link">Browse</a>
+                <a href="/api/docs" class="nav-link">API</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <h3>Navigation</h3>
+                <ul class="nav-tree">
+                    {% for item in navigation.children %}
+                        {% include 'nav-item.html' %}
+                    {% endfor %}
+                </ul>
+            </nav>
+        </aside>
+
+        <div class="content">
+            <div class="welcome-section">
+                <h1>{{ overview.title }}</h1>
+                <p class="description">{{ overview.description }}</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">{{ overview.total_modules }}</div>
+                        <div class="stat-label">Modules</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ overview.total_functions }}</div>
+                        <div class="stat-label">Functions</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ overview.total_classes }}</div>
+                        <div class="stat-label">Classes</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modules-section">
+                <h2>Documentation Modules</h2>
+                {% if overview.modules %}
+                    <div class="modules-grid">
+                        {% for module in overview.modules %}
+                            <div class="module-card">
+                                <h3><a href="/docs/{{ module.path }}">{{ module.title }}</a></h3>
+                                <p class="module-description">{{ module.description }}</p>
+                                <div class="module-stats">
+                                    <span class="stat">{{ module.functions }} functions</span>
+                                    <span class="stat">{{ module.classes }} classes</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No documentation modules found.</p>
+                        <p>Generate documentation using the docsIT CLI or MCP server.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="quick-start-section">
+                <h2>Quick Start</h2>
+                <div class="quick-start-grid">
+                    <div class="quick-start-card">
+                        <h3>CLI Usage</h3>
+                        <pre><code># Generate documentation
+docsit generate src/ --output docs
+
+# Start web server
+docsit serve --port 8400</code></pre>
+                    </div>
+                    <div class="quick-start-card">
+                        <h3>MCP Server</h3>
+                        <pre><code># Start MCP server
+docsit serve --host 0.0.0.0 --port 8400
+
+# Access at http://localhost:8400</code></pre>
+                    </div>
+                    <div class="quick-start-card">
+                        <h3>API Endpoints</h3>
+                        <pre><code># Health check
+GET /health
+
+# Generate docs
+POST /docs/generate
+
+# Search docs
+POST /api/search</code></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2024 docsIT - Documentation Generation Tool</p>
+            <p>Powered by FastAPI, MCP, and Python</p>
+        </div>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

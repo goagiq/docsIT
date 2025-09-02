@@ -1,0 +1,237 @@
+version: '3.8'
+
+services:
+  docsit:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+    container_name: docsit-prod
+    ports:
+      - "8400:8400"
+    volumes:
+      # Read-only source code
+      - ./src:/app/src:ro
+      # Persistent output storage
+      - docsit-output:/app/docs
+      # Configuration
+      - ./docsit.yaml:/app/docsit.yaml:ro
+      # Logs
+      - docsit-logs:/app/logs
+      # Templates
+      - ./templates:/app/templates:ro
+      # Cache
+      - docsit-cache:/app/cache
+    environment:
+      - DOCSIT_CONFIG_PATH=/app/docsit.yaml
+      - DOCSIT_LOG_LEVEL=INFO
+      - DOCSIT_OUTPUT_DIR=/app/docs
+      - DOCSIT_TEMPLATES_DIR=/app/templates
+      - DOCSIT_CACHE_DIR=/app/cache
+      - PYTHONPATH=/app/src
+      - NODE_ENV=production
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8400/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+      replicas: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+    depends_on:
+      - redis
+      - postgres
+
+  # Production Redis with persistence
+  redis:
+    image: redis:7-alpine
+    container_name: docsit-redis-prod
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    command: redis-server /usr/local/etc/redis/redis.conf
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.2'
+          memory: 256M
+
+  # Production PostgreSQL
+  postgres:
+    image: postgres:15-alpine
+    container_name: docsit-postgres-prod
+    environment:
+      - POSTGRES_DB=docsit
+      - POSTGRES_USER=docsit_user
+      - POSTGRES_PASSWORD_FILE=/run/secrets/postgres_password
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.2'
+          memory: 256M
+    secrets:
+      - postgres_password
+
+  # HAProxy load balancer
+  haproxy:
+    image: haproxy:2.8-alpine
+    container_name: docsit-haproxy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "8400:8400"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+      - ./haproxy/ssl:/etc/ssl/private:ro
+      - haproxy-logs:/var/log/haproxy
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    depends_on:
+      - docsit
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+
+  # Prometheus for production monitoring
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: docsit-prometheus-prod
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+
+  # Grafana for production dashboards
+  grafana:
+    image: grafana/grafana:latest
+    container_name: docsit-grafana-prod
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD_FILE=/run/secrets/grafana_password
+      - GF_SERVER_DOMAIN=docsit.example.com
+      - GF_SERVER_ROOT_URL=https://docsit.example.com/grafana
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 512M
+        reservations:
+          cpus: '0.1'
+          memory: 128M
+    secrets:
+      - grafana_password
+
+  # Alertmanager for alerting
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: docsit-alertmanager
+    ports:
+      - "9093:9093"
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager-data:/alertmanager
+    networks:
+      - docsit-prod-network
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: '0.2'
+          memory: 128M
+        reservations:
+          cpus: '0.05'
+          memory: 64M
+
+volumes:
+  docsit-output:
+    driver: local
+  docsit-logs:
+    driver: local
+  docsit-cache:
+    driver: local
+  redis-data:
+    driver: local
+  postgres-data:
+    driver: local
+  haproxy-logs:
+    driver: local
+  prometheus-data:
+    driver: local
+  grafana-data:
+    driver: local
+  alertmanager-data:
+    driver: local
+
+networks:
+  docsit-prod-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.21.0.0/16
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password.txt
+  grafana_password:
+    file: ./secrets/grafana_password.txt

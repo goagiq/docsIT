@@ -1,0 +1,31 @@
+{
+  "project_name": "docsIT",
+  "version": "0.1.0",
+  "description": "Python documentation generation tool with MCP server capabilities",
+  "modules": [
+    {
+      "name": "docsit.core",
+      "path": "src/docsit/core/__init__.py",
+      "functions": ["generate_docs", "parse_code"],
+      "classes": ["DocumentationGenerator", "ToolcardGenerator"]
+    },
+    {
+      "name": "docsit.mcp",
+      "path": "src/docsit/mcp/__init__.py",
+      "functions": ["start_server"],
+      "classes": ["MCPServer"]
+    }
+  ],
+  "api_endpoints": [
+    {
+      "path": "/generate",
+      "method": "POST",
+      "description": "Generate documentation for a codebase"
+    },
+    {
+      "path": "/toolcard",
+      "method": "POST", 
+      "description": "Generate toolcard for a function"
+    }
+  ]
+}

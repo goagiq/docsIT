@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docsit
+  labels:
+    app: docsit
+    version: v1.0.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: docsit
+  template:
+    metadata:
+      labels:
+        app: docsit
+        version: v1.0.0
+    spec:
+      containers:
+      - name: docsit
+        image: docsit:latest
+        ports:
+        - containerPort: 8400
+          name: http
+        env:
+        - name: HOST
+          value: "0.0.0.0"
+        - name: PORT
+          value: "8400"
+        - name: LOG_LEVEL
+          value: "INFO"
+        resources:
+          requests:
+            memory: "256Mi"
+            cpu: "250m"
+          limits:
+            memory: "512Mi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8400
+          initialDelaySeconds: 30
+          periodSeconds: 10
+          timeoutSeconds: 5
+          failureThreshold: 3
+        readinessProbe:
+          httpGet:
+            path: /ready
+            port: 8400
+          initialDelaySeconds: 5
+          periodSeconds: 5
+          timeoutSeconds: 3
+          failureThreshold: 3
+        volumeMounts:
+        - name: docsit-config
+          mountPath: /app/config
+          readOnly: true
+        - name: docsit-data
+          mountPath: /app/data
+      volumes:
+      - name: docsit-config
+        configMap:
+          name: docsit-config
+      - name: docsit-data
+        persistentVolumeClaim:
+          claimName: docsit-pvc
+      restartPolicy: Always
+      imagePullPolicy: IfNotPresent

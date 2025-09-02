@@ -1,0 +1,23 @@
+{% macro render_nav_item(item) %}
+    <li class="nav-item">
+        {% if item.type == 'directory' %}
+            <div class="nav-directory">
+                <button class="nav-toggle" data-path="{{ item.path }}">
+                    {% if item.expanded %}▼{% else %}▶{% endif %}
+                </button>
+                <span class="nav-label">{{ item.title }}</span>
+            </div>
+            {% if item.children %}
+                <ul class="nav-submenu" style="display: {% if item.expanded %}block{% else %}none{% endif %};">
+                    {% for child in item.children %}
+                        {{ render_nav_item(child) }}
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% else %}
+            <a href="{{ item.path }}" class="nav-link">{{ item.title }}</a>
+        {% endif %}
+    </li>
+{% endmacro %}
+
+{{ render_nav_item(item) }}

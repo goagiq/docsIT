@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: docsit-config
+  labels:
+    app: docsit
+data:
+  docsit.yaml: |
+    # docsIT Configuration
+    server:
+      host: "0.0.0.0"
+      port: 8400
+      workers: 4
+      timeout: 300
+    
+    logging:
+      level: "INFO"
+      format: "json"
+      file: "/app/logs/docsit.log"
+    
+    documentation:
+      templates:
+        default: "detailed"
+        available: ["simple", "detailed", "comprehensive"]
+      output_formats:
+        default: "markdown"
+        available: ["markdown", "html", "json"]
+      include_private: false
+      parse_docstrings: true
+      parse_type_hints: true
+    
+    analysis:
+      rules:
+        complexity_threshold: 10
+        max_function_length: 50
+        max_class_length: 200
+      quality_checks:
+        enabled: true
+        security_scan: true
+        performance_analysis: true
+    
+    mcp:
+      enabled: true
+      transport: "http"
+      endpoint: "/mcp"
+      tools:
+        - "generate_documentation"
+        - "generate_module_docs"
+        - "generate_api_docs"
+        - "generate_toolcard"
+        - "analyze_codebase"
+    
+    git:
+      enabled: true
+      providers:
+        - "github"
+        - "gitlab"
+        - "bitbucket"
+      authentication:
+        token_env: "GIT_TOKEN"
+    
+    ollama:
+      enabled: true
+      url: "http://ollama:11434"
+      model: "llama2"
+      timeout: 60
+    
+    intelligence:
+      enabled: true
+      modules:
+        - "project"
+        - "code_quality"
+        - "documentation"
+        - "mcp"
+        - "git"
+        - "testing"
+        - "maintenance"
+        - "ui"
+    
+    security:
+      cors:
+        enabled: true
+        origins: ["*"]
+        methods: ["GET", "POST", "PUT", "DELETE"]
+        headers: ["*"]
+      authentication:
+        enabled: false
+        jwt_secret_env: "JWT_SECRET"
+        token_expiry: 3600
+    
+    monitoring:
+      health_check:
+        enabled: true
+        path: "/health"
+        interval: 30
+      metrics:
+        enabled: true
+        path: "/metrics"
+        port: 9090
